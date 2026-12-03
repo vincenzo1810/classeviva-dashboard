@@ -99,15 +99,6 @@ window.api = {
     const res = await client.getGrades();
     return res.grades || res || [];
   },
-  cvAgenda: async () => {
-    const today = new Date().toISOString().slice(0, 10);
-    const res = await client.getAgenda(today, today);
-    return res.agenda || res || [];
-  },
-  cvAbsences: async () => {
-    const res = await client.getAbsences();
-    return res.events || res || [];
-  },
   cvWhoAmI: async () => {
     try { return await client.getWhoAmI(); } catch { return null; }
   },

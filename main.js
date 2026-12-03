@@ -58,17 +58,6 @@ ipcMain.handle('cv-grades', async () => {
   return res.grades || res || [];
 });
 
-ipcMain.handle('cv-agenda', async () => {
-  const today = new Date().toISOString().slice(0, 10);
-  const res = await client.getAgenda(today, today);
-  return res.agenda || res || [];
-});
-
-ipcMain.handle('cv-absences', async () => {
-  const res = await client.getAbsences();
-  return res.events || res || [];
-});
-
 ipcMain.handle('cv-whoami', async () => {
   try { return await client.getWhoAmI(); } catch { return null; }
 });
