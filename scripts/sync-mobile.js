@@ -32,7 +32,7 @@ const html = fs.readFileSync(path.join(root, 'renderer', 'index.html'), 'utf8');
 const mobileHtml = html
   .replace('<script src="predict.js"></script>', '<script src="predict.js"></script>')
   .replace('<script src="app.js"></script>',
-    '<script type="module" src="api-shim.js"></script>\n  <script type="module" src="app.js"></script>');
+    '<script>window.process = window.process || { env: {} };</script>\n  <script type="module" src="api-shim.js"></script>\n  <script type="module" src="app.js"></script>');
 fs.writeFileSync(path.join(www, 'index.html'), mobileHtml);
 
 // shim: versione sostituita al placeholder

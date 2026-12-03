@@ -129,7 +129,7 @@ window.api = {
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
   },
-  appVersion: async () => window['0.2.3'] || '',
+  appVersion: async () => window['0.2.4'] || '',
   openExternal: async (url) => {
     if (BrowserPlugin) await BrowserPlugin.open({ url });
     else window.open(url, '_blank');
