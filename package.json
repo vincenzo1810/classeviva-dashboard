@@ -1,6 +1,6 @@
 {
   "name": "classeviva-dashboard",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Dashboard ClasseViva con previsioni voto obiettivo",
   "main": "main.js",
   "scripts": {
