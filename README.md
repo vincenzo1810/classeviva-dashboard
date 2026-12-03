@@ -18,8 +18,6 @@ Per ogni materia la dashboard mostra:
 - il voto da prendere nella prossima singola verifica per raggiungere o mantenere l'obiettivo,
 - i valori plausibile e massimo stimati per la pagella.
 
-Se il voto necessario risultasse sopra il 10 viene scritto comunque il numero, seguito da "credici". Se fosse sotto zero viene scritto il numero negativo, seguito da "raggiunto". Sono scenari ironici ma matematicamente corretti.
-
 ### Obiettivo per materia
 
 Ogni materia ha un obiettivo di voto (di default 6) modificabile subito dal tile, tramite il piccolo campo accanto al bersaglio, senza dover aprire altro. L'obiettivo si puo cambiare anche dalla schermata di focus.
