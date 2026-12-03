@@ -8,7 +8,7 @@ fs.mkdirSync(www, { recursive: true });
 fs.mkdirSync(path.join(www, 'vendor'), { recursive: true });
 
 // file del renderer copiati identici
-for (const f of ['predict.js', 'app.js', 'styles.css']) {
+for (const f of ['predict.js', 'app.js', 'styles.css', 'logo.svg']) {
   const src = path.join(root, 'renderer', f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(www, f));
 }

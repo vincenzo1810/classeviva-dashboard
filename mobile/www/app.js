@@ -38,13 +38,21 @@ async function initUpdateButton() {
   try {
     const ver = window.__APP_VERSION__ || await window.api.appVersion();
     btn.textContent = `v${ver} Aggiorna (${PLATFORM_ASSET})`;
-    btn.title = PLATFORM_ASSET === 'apk'
-      ? 'Nella release scarica il file .apk'
-      : 'Nella release scarica il file .exe';
+    btn.title = 'Scarica l\'ultimo ' + PLATFORM_ASSET + ' dalla release più recente';
   } catch { /* lascia il testo di default */ }
-  btn.addEventListener('click', () => {
-    if (window.api.openExternal) window.api.openExternal(RELEASES_URL);
-    else window.open(RELEASES_URL, '_blank');
+  btn.addEventListener('click', async () => {
+    let url = RELEASES_URL;
+    try {
+      // repo pubblico: api senza token, prendi l'asset giusto per la piattaforma
+      const res = await fetch('https://api.github.com/repos/vincenzo1810/classeviva-dashboard/releases/latest');
+      if (res.ok) {
+        const rel = await res.json();
+        const asset = (rel.assets || []).find(a => a.name.toLowerCase().endsWith('.' + PLATFORM_ASSET));
+        if (asset) url = asset.browser_download_url;
+      }
+    } catch { /* fallback alla pagina release */ }
+    if (window.api.openExternal) window.api.openExternal(url);
+    else window.open(url, '_blank');
   });
 }
 initUpdateButton();
