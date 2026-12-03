@@ -44,8 +44,8 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version }}-android
-          name: CV Dashboard v${{ inputs.version }} (Android)
+          tag_name: v${{ inputs.version }}
+          name: CV Dashboard v${{ inputs.version }}
           files: CV.Dashboard.${{ inputs.version }}.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

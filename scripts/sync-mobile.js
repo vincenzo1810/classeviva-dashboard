@@ -19,6 +19,9 @@ fs.copyFileSync(
   path.join(www, 'vendor', 'classevivapi.js')
 );
 
+// versione dell'app iniettata nello shim mobile
+const version = require(path.join(root, 'package.json')).version;
+
 // index.html: copia con script adattati per mobile (moduli: shim poi app)
 const html = fs.readFileSync(path.join(root, 'renderer', 'index.html'), 'utf8');
 const mobileHtml = html
@@ -26,5 +29,12 @@ const mobileHtml = html
   .replace('<script src="app.js"></script>',
     '<script type="module" src="api-shim.js"></script>\n  <script type="module" src="app.js"></script>');
 fs.writeFileSync(path.join(www, 'index.html'), mobileHtml);
+
+// shim: versione sostituita al placeholder
+const shimDst = path.join(www, 'api-shim.js');
+fs.copyFileSync(path.join(root, 'mobile', 'shims', 'api-shim.js'), shimDst);
+let shim = fs.readFileSync(shimDst, 'utf8');
+shim = shim.replace('__APP_VERSION__', version);
+fs.writeFileSync(shimDst, shim);
 
 console.log('mobile/www sincronizzato');

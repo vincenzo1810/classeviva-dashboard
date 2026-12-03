@@ -49,6 +49,10 @@ La dashboard usa i periodi reali del registro (trimestre, pentamestre o quadrime
 
 Le versioni per Windows sono pubblicate nella sezione Releases del repository, come file eseguibile portatile (non serve installazione). Per scaricare l'ultima versione vai su Releases e scarica il file exe piu recente.
 
+## Aggiornamenti
+
+Per aggiornare l'app non serve disinstallare nulla: premi il pulsante "Aggiorna" nell'intestazione della dashboard, che apre la pagina dell'ultima release su GitHub. Ogni release contiene sia l'exe per Windows sia l'apk per Android: prendi solo il file della tua piattaforma, indicato anche dal pulsante stesso. L'exe si avvia al posto del vecchio, l'apk si installa sopra quello gia presente mantenendo login e impostazioni.
+
 ## Come si costruisce
 
 Il progetto si compila automaticamente con GitHub Actions: alla pagina Actions puoi lanciare il workflow di build indicando il numero di versione, e il bot crea la release con l'eseguibile pronto.

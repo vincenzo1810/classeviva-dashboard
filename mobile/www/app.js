@@ -25,6 +25,25 @@ $('#btn-login').addEventListener('click', async () => {
 });
 $('#pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-login').click(); });
 
+// ---- AGGIORNAMENTI ----
+const RELEASES_URL = 'https://github.com/vincenzo1810/classeviva-dashboard/releases/latest';
+const PLATFORM_ASSET = window.__isMobile ? 'apk' : 'exe';
+async function initUpdateButton() {
+  const btn = $('#btn-update');
+  try {
+    const ver = window.__APP_VERSION__ || await window.api.appVersion();
+    btn.textContent = `v${ver} Aggiorna (${PLATFORM_ASSET})`;
+    btn.title = PLATFORM_ASSET === 'apk'
+      ? 'Nella release scarica il file .apk'
+      : 'Nella release scarica il file .exe';
+  } catch { /* lascia il testo di default */ }
+  btn.addEventListener('click', () => {
+    if (window.api.openExternal) window.api.openExternal(RELEASES_URL);
+    else window.open(RELEASES_URL, '_blank');
+  });
+}
+initUpdateButton();
+
 $('#btn-logout').addEventListener('click', async () => {
   await window.api.cvLogout();
   allGrades = [];

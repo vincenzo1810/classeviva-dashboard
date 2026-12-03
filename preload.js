@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   cvGrades: () => ipcRenderer.invoke('cv-grades'),
   cvLogout: () => ipcRenderer.invoke('cv-logout'),
   groqChat: (apiKey, model, messages) => ipcRenderer.invoke('groq-chat', { apiKey, model, messages }),
-  groqModels: (apiKey) => ipcRenderer.invoke('groq-models', { apiKey })
+  groqModels: (apiKey) => ipcRenderer.invoke('groq-models', { apiKey }),
+  appVersion: () => ipcRenderer.invoke('app-version'),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url)
 });

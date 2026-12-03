@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const { ClasseVivaClient } = require('classevivapi.js');
 
@@ -110,6 +110,13 @@ function createWindow() {
     if (cmd === 'browser-backward') win.webContents.send('nav-back');
   });
 }
+
+ipcMain.handle('app-version', () => app.getVersion());
+
+ipcMain.handle('open-external', (_e, url) => {
+  if (typeof url === 'string' && /^https:\/\/github\.com\//.test(url)) return shell.openExternal(url);
+  throw new Error('URL non consentito');
+});
 
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => app.quit());

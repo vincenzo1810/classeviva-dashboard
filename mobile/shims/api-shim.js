@@ -3,6 +3,7 @@
 import { Capacitor } from '@capacitor/core';
 import { CapacitorHttp } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { ClasseVivaClient } from './vendor/classevivapi.js';
 
 function splitSetCookie(raw) {
@@ -126,7 +127,9 @@ window.api = {
       .map(m => m.id)
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
-  }
+  },
+  appVersion: async () => window.__APP_VERSION__ || '',
+  openExternal: async (url) => { await Browser.open({ url }); }
 };
 
 window.__isMobile = true;

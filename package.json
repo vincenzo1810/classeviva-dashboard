@@ -1,6 +1,6 @@
 {
   "name": "classeviva-dashboard",
-  "version": "0.1.0",
+  "version": "0.2.2",
   "description": "Dashboard ClasseViva con previsioni voto obiettivo",
   "main": "main.js",
   "scripts": {
@@ -33,6 +33,7 @@
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.0.0",
     "classevivapi.js": "^1.0.2"
   }
