@@ -129,19 +129,24 @@ function renderSubjects(grades) {
     const t = ov.target ?? 6;
     const r = remaining;
     const curW = s.grades.reduce((sum, g) => sum + g.weight, 0);
-    const needed = requiredAverage(s.average, curW, t, r);
+    // voto da prendere nella prossima singola verifica per mantenere/raggiungere l'obiettivo
+    const needed = minKeepGrade(s.average, curW, t, s.count);
+    const rEff = 1;
     const { plausible, max } = plausibleTargets(s.average, curW, r);
     let status, cls;
     if (needed == null) { status = 'n/d'; cls = 'done'; }
     else if (needed <= 0.09) { status = needed <= 0 ? 'già raggiunto' : 'quasi certo'; cls = 'good'; }
-    else if (needed > 10) { status = 'irraggiungibile'; cls = 'bad'; }
+    else if (needed > 10) { status = 'serve più verifiche'; cls = 'mid'; }
     else if (needed <= 6) { status = 'alla portata'; cls = 'good'; }
     else if (needed <= 8) { status = 'impegnativo'; cls = 'mid'; }
     else { status = 'molto difficile'; cls = 'bad'; }
-    const neededTxt = needed == null ? '–' : needed <= 0 ? '✓' : needed > 10 ? '>10' : needed.toFixed(2);
+    const badgeTxt = needed == null ? '– — n/d'
+      : needed < 0 ? `${needed.toFixed(2)} — raggiunto`
+      : needed > 10 ? `${needed.toFixed(2)} — credici`
+      : `${needed.toFixed(2)} — ${status}`;
     const minKeep = minKeepGrade(s.average, curW, t, s.count);
     const keepTxt = (minKeep != null)
-      ? `<span class="small keep">voto ipotetico aggiuntivo ≥ ${minKeep >= 10 ? '10' : minKeep.toFixed(2)}</span>` : '';
+      ? `<span class="small keep">voto ipotetico aggiuntivo ≥ ${minKeep.toFixed(2)}</span>` : '';
     return `
     <div class="subject-tile" data-sid="${sid}">
       <div class="tile-click subject-click" title="Apri il focus">
@@ -149,7 +154,7 @@ function renderSubjects(grades) {
         <div class="tile-name">${s.subject}</div>
         <div class="tile-sub muted">${s.count} voti ${ {up:'↗', down:'↘', flat:'→'}[s.trend] }</div>
         <div class="tile-forecast">
-          <span class="badge ${cls}">${neededTxt} — ${status}</span>
+          <span class="badge ${cls}">${badgeTxt}</span>
           <span class="muted small">plaus. ${pageRound(plausible)} · max ${pageRound(max)}</span>
           ${keepTxt}
         </div>
