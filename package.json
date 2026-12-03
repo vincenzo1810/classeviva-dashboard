@@ -1,0 +1,34 @@
+{
+  "name": "classeviva-dashboard",
+  "version": "0.1.0",
+  "description": "Dashboard ClasseViva con previsioni voto obiettivo",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "it.valer.cvdashboard",
+    "productName": "CV Dashboard",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  },
+  "dependencies": {
+    "classevivapi.js": "^1.0.2"
+  }
+}
