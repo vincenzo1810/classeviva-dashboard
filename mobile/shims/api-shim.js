@@ -53,7 +53,7 @@ async function capFetch(url, opts = {}) {
     url,
     method: (opts.method || 'GET').toUpperCase(),
     headers: opts.headers || {},
-    data: opts.body
+    data: opts.data ?? opts.body
   });
   return capResponse(res);
 }
@@ -128,10 +128,11 @@ window.api = {
     return true;
   },
   groqChat: async (apiKey, model, messages) => {
+    // CapacitorHttp: con content-type json il body va passato come oggetto, non stringa
     const res = await capFetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages, temperature: 0.4 })
+      data: { model, messages, temperature: 0.4 }
     });
     const text = await res.text();
     if (!res.ok) throw new Error(`Groq ${res.status}: ${text.slice(0, 300)}`);

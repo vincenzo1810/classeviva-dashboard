@@ -326,7 +326,7 @@ function drawChart(el, grades, target, currentAvg) {
     backgroundColor: 'transparent',
     animationDuration: 700,
     animationEasing: 'cubicOut',
-    grid: { left: 44, right: 16, top: 30, bottom: 30, containLabel: true },
+    grid: { left: 44, right: 26, top: 34, bottom: 30, containLabel: true },
     xAxis: {
       type: 'category',
       data: grades.map((g, i) => 'v' + (i + 1)) + (showHyp ? ['voto ipotetico'] : []),
@@ -357,10 +357,10 @@ function drawChart(el, grades, target, currentAvg) {
         silent: true, symbol: 'none',
         data: [
           { yAxis: currentAvg, lineStyle: { color: '#22d3ee', type: 'dashed', width: 2 },
-            label: { formatter: 'media ' + currentAvg.toFixed(2), color: '#22d3ee',
+            label: { position: 'insideEndTop', distance: [6, 10], formatter: 'media ' + currentAvg.toFixed(2), color: '#22d3ee',
               backgroundColor: 'rgba(10,14,24,.82)', borderRadius: 4, padding: [3, 6] } },
           { yAxis: target, lineStyle: { color: '#f5c451', type: 'dashed', width: 2 },
-            label: { formatter: 'obiettivo ' + target, color: '#f5c451',
+            label: { position: 'insideEndBottom', distance: [6, 10], formatter: 'obiettivo ' + target, color: '#f5c451',
               backgroundColor: 'rgba(10,14,24,.82)', borderRadius: 4, padding: [3, 6] } }
         ]
       }
