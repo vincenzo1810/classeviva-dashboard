@@ -1,6 +1,6 @@
 {
   "name": "classeviva-dashboard",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Dashboard ClasseViva con previsioni voto obiettivo",
   "main": "main.js",
   "scripts": {
@@ -12,6 +12,7 @@
     "@capacitor/cli": "^9.0.0",
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2",
     "sharp": "^0.35.6"
   },
   "build": {

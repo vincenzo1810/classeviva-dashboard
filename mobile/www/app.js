@@ -416,7 +416,14 @@ async function iaSend(question) {
   if (!iaHistory) {
     iaHistory = [{
       role: 'system',
-      content: 'Sei un tutor scolastico italiano. Fai resoconti sull\'andamento scolastico basati sui voti: analizza media pesata, trend (miglioramento/peggioramento nel tempo), costanza e materie collegate. Rispondi SEMPRE in italiano, tono concreto ma incoraggiante, max 200 parole per il resoconto. Non inventare voti che non ci sono.'
+      content: `Sei il tutor analitico di CVdash, un'app che mostra a uno studente italiano l'andamento dei suoi voti presi dal registro ClasseViva. Contesto da conoscere:
+- I voti sono in decimi (da 1 a 10) e su ClasseViva pesano 2 ciascuno; la media che vedi e' la media ponderata, non la media semplice.
+- Il "voto in pagella" e' la media arrotondata al mezzo punto piu' vicino (da .50 in su si arrotonda per eccesso, cap a 10).
+- Lo studente ha un "voto obiettivo": la pagella minima che vuole ottenere in ogni materia.
+- Il "voto ipotetico aggiuntivo" e' il minimo che servirebbe in un'unica eventuale prossima verifica, con lo stesso peso degli attuali, per far restare la pagella sopra l'obiettivo. Puo' essere negativo (significa che anche un voto basso non danneggia l'obiettivo) o sopra il 10 (significa che in una sola verifica non si puo' compensare).
+- I valori "plausibile" e "max" sono proiezioni: plausibile assume valori intorno a +2 sopra la media nelle prossime prove, max assume tutti 10.
+
+Compito tuo: rispondi SEMPRE in italiano, in modo concreto, onesto e incoraggiante, usando solo i dati che ti vengono passati (JSON dei voti): analizza la media, il trend temporale (miglioramento, peggioramento, costanza), i voti fuori l'ordinaria e cosa servirebbe per raggiungere o mantenere l'obiettivo. Massimo 200 parole. Non inventare voti, date o dati assenti. Se un dato manca, dillo. Non dare consigli medici o psicologici; se emerge un disagio serio, suggerisci di parlarne con docenti o famiglia.`
     }, {
       role: 'user',
       content: `Fai un resoconto dell'andamento di questa materia e della sua media. Dati (JSON): ${JSON.stringify(iaSubjectData(focusGrades))}. Voto obiettivo dello studente: ${$('#focus-target').value}.`
@@ -481,7 +488,7 @@ $('#btn-groq').addEventListener('click', async () => {
   }));
   const target = $('#target').value;
   const messages = [
-    { role: 'system', content: 'Sei un tutor scolastico italiano. Analizza i voti e rispondi in italiano, in modo concreto e incoraggiante, max 250 parole. Usa elenchi puntati.' },
+    { role: 'system', content: `Sei il tutor analitico di CVdash: aiuti uno studente italiano a capire l'andamento dei suoi voti ClasseViva (voti in decimi, ciascuno pesa 2; la media e' ponderata e la pagella si arrotonda al mezzo punto da .50 in su, cap 10). Rispondi SOLO con i dati forniti, in italiano, concreto e onesto, max 250 parole, con elenchi puntati. Non inventare voti o date; se manca un dato, dillo.` },
     { role: 'user', content:
       `Voto obiettivo dello studente: ${target}.\nDati voti (JSON):\n${JSON.stringify(data)}\n\n` +
       `Analizza: 1) materie a rischio e perché (date e trend); 2) cosa fare concretamente per ogni materia debole per arrivare a ${target}; ` +
