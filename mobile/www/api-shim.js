@@ -24,7 +24,11 @@ function capResponse(res) {
     status: res.status,
     statusText: '',
     headers: {
-      get: (n) => (n.toLowerCase() === 'set-cookie' ? setCookies.join(', ') : null),
+      get: (n) => {
+        n = String(n).toLowerCase();
+        if (n === 'set-cookie') return setCookies.join(', ');
+        return lc[n] != null ? String(lc[n]) : null;
+      },
       getSetCookie: () => setCookies
     },
     json: async () => JSON.parse(raw),
@@ -99,7 +103,8 @@ window.api = {
   },
   cvGrades: async () => {
     const res = await client.getGrades();
-    return res.grades || res || [];
+    const g = res?.grades ?? res?.data ?? res;
+    return Array.isArray(g) ? g : [];
   },
   cvWhoAmI: async () => {
     try { return await client.getWhoAmI(); } catch { return null; }
@@ -129,7 +134,7 @@ window.api = {
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
   },
-  appVersion: async () => window['0.2.4'] || '',
+  appVersion: async () => window['0.2.5'] || '',
   openExternal: async (url) => {
     if (BrowserPlugin) await BrowserPlugin.open({ url });
     else window.open(url, '_blank');
