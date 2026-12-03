@@ -1,6 +1,6 @@
 {
   "name": "classeviva-dashboard",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Dashboard ClasseViva con previsioni voto obiettivo",
   "main": "main.js",
   "scripts": {
@@ -11,11 +11,12 @@
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
     "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "sharp": "^0.35.6"
   },
   "build": {
     "appId": "it.valer.cvdashboard",
-    "productName": "CV Dashboard",
+    "productName": "CVdash",
     "files": [
       "main.js",
       "preload.js",
@@ -35,6 +36,7 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.2",
     "@shoelace-style/shoelace": "^2.20.1",
     "classevivapi.js": "^1.0.2",
     "echarts": "^6.1.0",

@@ -1,6 +1,6 @@
 {
   "appId": "it.valer.cvdashboard",
-  "appName": "CV Dashboard",
+  "appName": "CVdash",
   "webDir": "mobile/www",
   "server": {
     "androidScheme": "https"

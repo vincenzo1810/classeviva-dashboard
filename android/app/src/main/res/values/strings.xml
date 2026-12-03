@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">CV Dashboard</string>
+    <string name="app_name">CVdash</string>
     <string name="title_activity_main">CV Dashboard</string>
     <string name="package_name">it.valer.cvdashboard</string>
     <string name="custom_url_scheme">it.valer.cvdashboard</string>

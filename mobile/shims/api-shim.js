@@ -5,6 +5,18 @@ const Plugins = globalThis.Capacitor?.Plugins || {};
 const CapacitorHttp = Plugins.CapacitorHttp;
 const AppPlugin = Plugins.App;
 const BrowserPlugin = Plugins.Browser;
+const StatusBarPlugin = Plugins.StatusBar;
+
+// classe css per il fallback delle safe-area nel CSS
+document.documentElement.classList.add('is-mobile');
+// barra di stato scura, senza sovrapposizione al contenuto
+if (StatusBarPlugin) {
+  try {
+    StatusBarPlugin.setStyle({ style: 'DARK' });
+    StatusBarPlugin.setBackgroundColor({ color: '#070a12' });
+    StatusBarPlugin.setOverlaysWebView({ overlay: false });
+  } catch {}
+}
 import { ClasseVivaClient } from './vendor/classevivapi.js';
 
 function splitSetCookie(raw) {

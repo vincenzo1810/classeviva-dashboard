@@ -5,6 +5,18 @@ const Plugins = globalThis.Capacitor?.Plugins || {};
 const CapacitorHttp = Plugins.CapacitorHttp;
 const AppPlugin = Plugins.App;
 const BrowserPlugin = Plugins.Browser;
+const StatusBarPlugin = Plugins.StatusBar;
+
+// classe css per il fallback delle safe-area nel CSS
+document.documentElement.classList.add('is-mobile');
+// barra di stato scura, senza sovrapposizione al contenuto
+if (StatusBarPlugin) {
+  try {
+    StatusBarPlugin.setStyle({ style: 'DARK' });
+    StatusBarPlugin.setBackgroundColor({ color: '#070a12' });
+    StatusBarPlugin.setOverlaysWebView({ overlay: false });
+  } catch {}
+}
 import { ClasseVivaClient } from './vendor/classevivapi.js';
 
 function splitSetCookie(raw) {
@@ -134,7 +146,7 @@ window.api = {
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
   },
-  appVersion: async () => window['0.3.1'] || '',
+  appVersion: async () => window['0.3.2'] || '',
   openExternal: async (url) => {
     if (BrowserPlugin) await BrowserPlugin.open({ url });
     else window.open(url, '_blank');
