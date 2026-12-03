@@ -1,6 +1,6 @@
 {
   "name": "classeviva-dashboard",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "Dashboard ClasseViva con previsioni voto obiettivo",
   "main": "main.js",
   "scripts": {
@@ -35,6 +35,9 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.0.0",
-    "classevivapi.js": "^1.0.2"
+    "@shoelace-style/shoelace": "^2.20.1",
+    "classevivapi.js": "^1.0.2",
+    "echarts": "^6.1.0",
+    "gsap": "^3.15.1"
   }
 }

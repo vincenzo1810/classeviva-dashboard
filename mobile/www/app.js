@@ -24,6 +24,11 @@ $('#btn-login').addEventListener('click', async () => {
   }
 });
 $('#pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-login').click(); });
+// sl-input (Shoelace): l'evento keydown arriva dalla shadow DOM, usa la delega
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('#pass')) $('#btn-login').click();
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('#focus-ia-question')) $('#focus-ia-send').click();
+});
 
 // ---- AGGIORNAMENTI ----
 const RELEASES_URL = 'https://github.com/vincenzo1810/classeviva-dashboard/releases/latest';
@@ -68,8 +73,8 @@ async function loadDashboard() {
     periods.map(p => `<option value="${p}">${p}</option>`).join('');
 
   render();
-  ['period'].forEach(id =>
-    $('#' + id).addEventListener('change', render));
+  const p = $('#period');
+  if (!p.dataset.bound) { p.addEventListener('change', render); p.dataset.bound = '1'; }
 }
 
 function render() {
@@ -184,6 +189,18 @@ function renderSubjects(grades) {
     </div>`;
   }).join('') + '</div>' || '<p class="muted">Nessun voto nel periodo selezionato</p>';
 
+  if (window.gsap) gsap.from('#subjects .subject-tile', { opacity: 0, y: 18, duration: .4, stagger: .04, ease: 'power2.out', clearProps: 'all' });
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.subject-tile').forEach(tile => {
+      tile.addEventListener('pointermove', e => {
+        const r = tile.getBoundingClientRect();
+        const rx = ((e.clientY - r.top) / r.height - .5) * -8;
+        const ry = ((e.clientX - r.left) / r.width - .5) * 8;
+        tile.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+      });
+      tile.addEventListener('pointerleave', () => { tile.style.transform = ''; });
+    });
+  }
   document.querySelectorAll('.subject-click').forEach(h =>
     h.addEventListener('click', () => openFocus(h.closest('.subject-tile').dataset.sid)));
   document.querySelectorAll('.qt-input').forEach(inp =>
@@ -218,20 +235,27 @@ function openFocus(subjectId) {
       <span class="v">${g.display || g.value}</span>
       <span class="d">${fmtDate(g.date)}</span>
     </span>`).join('');
-  drawFocus();
   // vista: solo il focus
   document.querySelectorAll('main > section:not(#focus-view)').forEach(el => el.classList.add('hidden'));
   const fv = $('#focus-view');
   fv.classList.remove('hidden');
-  fv.classList.remove('fade-in'); void fv.offsetWidth; fv.classList.add('fade-in');
+  requestAnimationFrame(() => {
+    drawFocus();
+    if (window.gsap) gsap.fromTo(fv, { opacity: 0, y: 26, scale: .98 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: 'power3.out' });
+  });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function closeFocus() {
-  $('#focus-view').classList.add('hidden');
-  document.querySelectorAll('main > section').forEach(el => el.classList.remove('hidden'));
-  focusGrades = null;
-  render();
+  const fv = $('#focus-view');
+  const hide = () => {
+    fv.classList.add('hidden');
+    document.querySelectorAll('main > section').forEach(el => el.classList.remove('hidden'));
+    focusGrades = null;
+    render();
+  };
+  if (window.gsap) gsap.to(fv, { opacity: 0, y: 18, duration: .22, ease: 'power2.in', onComplete: () => { fv.style.opacity = ''; fv.style.transform = ''; hide(); } });
+  else hide();
 }
 
 function drawFocus() {
@@ -257,70 +281,89 @@ function drawFocus() {
   drawChart($('#focus-chart'), s.grades, target, s.average);
 }
 
-function drawLabel(ctx, text, x, y, color) {
-  const w = ctx.measureText(text).width;
-  ctx.fillStyle = 'rgba(15,20,32,.85)';
-  ctx.fillRect(x - 3, y - 10, w + 6, 14);
-  ctx.fillStyle = color;
-  ctx.fillText(text, x, y);
-}
+let focusChart = null;
 
-function drawChart(canvas, grades, target, currentAvg) {
+function drawChart(el, grades, target, currentAvg) {
   const curW = grades.reduce((sum, g) => sum + g.weight, 0);
   const minKeep = minKeepGrade(currentAvg, curW, target, grades.length);
   const showHyp = $('#focus-showmin')?.checked && minKeep != null;
-  // larghezza adattiva: più voti -> più largo, così il punto ipotetico non esce
-  const n = grades.length + (showHyp ? 1 : 0);
-  canvas.width = Math.max(640, Math.min(1600, 340 + n * 95));
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height, pad = 40;
-  ctx.clearRect(0, 0, W, H);
-  ctx.font = '11px Segoe UI';
-  const xs = i => pad + i * ((W - 2 * pad) / Math.max(1, n - 1));
-  const ys = v => H - pad - ((v - 2) / 8) * (H - 2 * pad);
-  for (let v = 2; v <= 10; v += 2) {
-    ctx.strokeStyle = '#26304a'; ctx.beginPath();
-    ctx.moveTo(pad, ys(v)); ctx.lineTo(W - pad, ys(v)); ctx.stroke();
-    drawLabel(ctx, String(v), 8, ys(v) + 4, '#8b96ab');
-  }
-  // linea media attuale (tratteggiata ciano)
-  ctx.strokeStyle = '#22d3ee'; ctx.setLineDash([7, 5]); ctx.beginPath();
-  ctx.moveTo(pad, ys(currentAvg)); ctx.lineTo(W - pad, ys(currentAvg)); ctx.stroke();
-  ctx.setLineDash([]);
-  drawLabel(ctx, 'media ' + currentAvg.toFixed(2), W - 140, ys(currentAvg) - 5, '#22d3ee');
-  // obiettivo (tratteggiata gialla)
-  ctx.strokeStyle = '#f5c451'; ctx.setLineDash([5, 4]); ctx.beginPath();
-  ctx.moveTo(pad, ys(target)); ctx.lineTo(W - pad, ys(target)); ctx.stroke();
-  ctx.setLineDash([]);
-  drawLabel(ctx, 'obiettivo ' + target, W - 100, ys(target) - 5, '#f5c451');
-  // linea voti (gradiente viola→verde)
-  const grad = ctx.createLinearGradient(pad, 0, W - pad, 0);
-  grad.addColorStop(0, '#a78bfa'); grad.addColorStop(1, '#3ecf8e');
-  ctx.strokeStyle = grad; ctx.lineWidth = 2.5; ctx.beginPath();
-  grades.forEach((g, i) => i ? ctx.lineTo(xs(i), ys(g.value)) : ctx.moveTo(xs(i), ys(g.value)));
-  ctx.stroke(); ctx.lineWidth = 1;
-  grades.forEach((g, i) => {
-    ctx.fillStyle = g.value < 5 ? '#f0625d' : g.value < 6.5 ? '#f5c451' : '#3ecf8e';
-    ctx.beginPath(); ctx.arc(xs(i), ys(g.value), 4, 0, 7); ctx.fill();
-    drawLabel(ctx, String(g.value), xs(i) - 8, H - 12, '#8b96ab');
-  });
-  // voto ipotetico aggiuntivo (punto verde tratteggiato dopo l'ultimo voto)
+
+  const labelStyle = {
+    show: true, position: 'bottom', color: '#dfe6f3',
+    backgroundColor: 'rgba(10,14,24,.82)', borderRadius: 4, padding: [3, 6]
+  };
+  const data = grades.map(g => ({
+    value: g.value,
+    itemStyle: { color: g.value < 5 ? '#f0625d' : g.value < 6.5 ? '#f5c451' : '#3ecf8e' },
+    label: { ...labelStyle, formatter: String(g.date) }
+  }));
   if (showHyp) {
-    const xi = xs(grades.length);
-    ctx.strokeStyle = '#3ecf8e'; ctx.setLineDash([4, 4]); ctx.beginPath();
-    ctx.moveTo(xs(grades.length - 1), ys(grades[grades.length - 1].value)); ctx.lineTo(xi, Math.min(H - pad + 8, ys(minKeep))); ctx.stroke();
-    ctx.setLineDash([]);
-    const yHyp = Math.min(H - pad + 8, ys(minKeep));
-    ctx.beginPath(); ctx.arc(xi, yHyp, 6, 0, 7);
-    ctx.fillStyle = 'rgba(62,207,142,.25)'; ctx.fill();
-    ctx.strokeStyle = '#3ecf8e'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(xi, yHyp, 3, 0, 7);
-    ctx.fillStyle = '#3ecf8e'; ctx.fill();
-    ctx.fillStyle = '#3ecf8e';
-    const label = 'voto ipotetico: ' + (minKeep >= 10 ? '10' : minKeep.toFixed(2));
-    const lx = Math.min(xi - 30, W - pad - ctx.measureText(label).width);
-    drawLabel(ctx, label, Math.max(pad, lx), yHyp - 10, '#3ecf8e');
+    data.push({
+      value: minKeep,
+      itemStyle: { color: '#3ecf8e', borderColor: '#3ecf8e', borderWidth: 2 },
+      symbol: 'circle', symbolSize: 12,
+      label: { ...labelStyle, position: 'top', color: '#3ecf8e',
+        formatter: 'voto ipotetico: ' + minKeep.toFixed(2) }
+    });
   }
+
+  if (focusChart) focusChart.dispose();
+  focusChart = echarts.init(el, null, { renderer: 'canvas' });
+  focusChart.setOption({
+    backgroundColor: 'transparent',
+    animationDuration: 700,
+    animationEasing: 'cubicOut',
+    grid: { left: 44, right: 16, top: 30, bottom: 30, containLabel: true },
+    xAxis: {
+      type: 'category',
+      data: grades.map((g, i) => 'v' + (i + 1)) + (showHyp ? ['voto ipotetico'] : []),
+      axisLine: { lineStyle: { color: '#2b3550' } },
+      axisTick: { show: false },
+      axisLabel: { color: '#8b96ab' }
+    },
+    yAxis: {
+      type: 'value', min: 2, max: 10, interval: 2,
+      splitLine: { lineStyle: { color: '#232c44' } },
+      axisLabel: { color: '#8b96ab' }
+    },
+    series: [{
+      type: 'line', data, smooth: true, symbolSize: 9,
+      lineStyle: {
+        width: 3,
+        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+          { offset: 0, color: '#a78bfa' }, { offset: 1, color: '#3ecf8e' }
+        ])
+      },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: 'rgba(167,139,250,.22)' },
+          { offset: 1, color: 'rgba(62,207,142,.02)' }
+        ])
+      },
+      markLine: {
+        silent: true, symbol: 'none',
+        data: [
+          { yAxis: currentAvg, lineStyle: { color: '#22d3ee', type: 'dashed', width: 2 },
+            label: { formatter: 'media ' + currentAvg.toFixed(2), color: '#22d3ee',
+              backgroundColor: 'rgba(10,14,24,.82)', borderRadius: 4, padding: [3, 6] } },
+          { yAxis: target, lineStyle: { color: '#f5c451', type: 'dashed', width: 2 },
+            label: { formatter: 'obiettivo ' + target, color: '#f5c451',
+              backgroundColor: 'rgba(10,14,24,.82)', borderRadius: 4, padding: [3, 6] } }
+        ]
+      }
+    }],
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(10,14,24,.92)', borderColor: '#2b3550',
+      textStyle: { color: '#dfe6f3' },
+      formatter: (params) => {
+        const p0 = params[0];
+        const g = grades[p0.dataIndex];
+        return g ? (g.display || g.value) + ' — ' + fmtDate(g.date) + (g.comment ? '<br>' + g.comment : '')
+                 : 'Voto ipotetico aggiuntivo: ' + minKeep.toFixed(2);
+      }
+    }
+  });
 }
 
 $('#focus-back').addEventListener('click', closeFocus);
@@ -328,8 +371,8 @@ $('#focus-back').addEventListener('click', closeFocus);
 window.api.onNavBack(() => {
   if (!$('#focus-view').classList.contains('hidden')) closeFocus();
 });
-$('#focus-target').addEventListener('change', drawFocus);
-$('#focus-showmin').addEventListener('change', drawFocus);
+$('#focus-target').addEventListener('sl-change', drawFocus);
+$('#focus-showmin').addEventListener('sl-change', drawFocus);
 
 // ---- IA nel focus: resoconto + domande aggiuntive ----
 let iaHistory = null; // messages[] per la materia in focus
@@ -403,7 +446,7 @@ $('#focus-ia-question').addEventListener('keydown', e => {
 });
 
 // ---- GROQ ----
-$('#groq-key').addEventListener('change', async () => {
+$('#groq-key').addEventListener('sl-change', async () => {
   const key = $('#groq-key').value.trim();
   if (!key) return;
   try {

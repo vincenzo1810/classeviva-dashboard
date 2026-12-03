@@ -27,6 +27,9 @@ fs.writeFileSync(libDst, lib);
 // versione dell'app iniettata nello shim mobile
 const version = require(path.join(root, 'package.json')).version;
 
+// librerie vendor (Shoelace, GSAP, ECharts)
+fs.cpSync(path.join(root, 'renderer', 'vendor'), path.join(www, 'vendor'), { recursive: true });
+
 // index.html: copia con script adattati per mobile (moduli: shim poi app)
 const html = fs.readFileSync(path.join(root, 'renderer', 'index.html'), 'utf8');
 const mobileHtml = html
