@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('api', {
   groqChat: (apiKey, model, messages) => ipcRenderer.invoke('groq-chat', { apiKey, model, messages }),
   groqModels: (apiKey) => ipcRenderer.invoke('groq-models', { apiKey }),
   appVersion: () => ipcRenderer.invoke('app-version'),
-  openExternal: (url) => ipcRenderer.invoke('open-external', url)
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  updateNow: () => ipcRenderer.invoke('update-download')
 });

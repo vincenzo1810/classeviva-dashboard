@@ -3,6 +3,59 @@ const path = require('path');
 const { ClasseVivaClient } = require('classevivapi.js');
 
 const fs = require('fs');
+const os = require('os');
+const https = require('https');
+const { spawn } = require('child_process');
+
+const REPO = 'vincenzo1810/classeviva-dashboard';
+
+function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, { headers: { 'User-Agent': 'CVdash' } }, res => {
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode}`)); }
+      let data = '';
+      res.on('data', c => data += c);
+      res.on('end', () => { try { resolve(JSON.parse(data)); } catch (e) { reject(e); } });
+    }).on('error', reject);
+  });
+}
+
+function downloadFile(url, dest) {
+  return new Promise((resolve, reject) => {
+    const get = u => https.get(u, { headers: { 'User-Agent': 'CVdash' } }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.resume(); return get(res.headers.location); }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode}`)); }
+      const file = fs.createWriteStream(dest);
+      res.pipe(file);
+      file.on('finish', () => file.close(resolve));
+      file.on('error', reject);
+    }).on('error', reject);
+    get(url);
+  });
+}
+
+// aggiornamento automatico desktop: scarica il nuovo exe e lo sostituisce al riavvio
+ipcMain.handle('update-download', async () => {
+  if (!app.isPackaged) throw new Error('Aggiornamento automatico disponibile solo nell\'app installata');
+  const rel = await fetchJson(`https://api.github.com/repos/${REPO}/releases/latest`);
+  const asset = (rel.assets || []).find(a => a.name.toLowerCase().endsWith('.exe'));
+  if (!asset) throw new Error('Nessun eseguibile nell\'ultima release');
+  const dest = path.join(os.tmpdir(), asset.name);
+  await downloadFile(asset.browser_download_url, dest);
+  const cur = process.execPath;
+  const bat = path.join(os.tmpdir(), 'cvdash-update.bat');
+  fs.writeFileSync(bat, [
+    '@echo off',
+    ':loop',
+    `tasklist /FI "PID eq ${process.pid}" | find "${process.pid}" >nul && (timeout /t 1 >nul & goto loop)`,
+    `move /y "${dest}" "${cur}"`,
+    `start "" "${cur}"`,
+    'del "%~f0"'
+  ].join('\r\n'));
+  spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  app.quit();
+  return true;
+});
 
 let client = null;
 const sessionFile = () => path.join(app.getPath('userData'), 'session.json');
@@ -114,7 +167,7 @@ function createWindow() {
 ipcMain.handle('app-version', () => app.getVersion());
 
 ipcMain.handle('open-external', (_e, url) => {
-  if (typeof url === 'string' && /^https:\/\/github\.com\//.test(url)) return shell.openExternal(url);
+  if (typeof url === 'string' && /^https:\/\/(github\.com|api\.github\.com)\//.test(url)) return shell.openExternal(url);
   throw new Error('URL non consentito');
 });
 

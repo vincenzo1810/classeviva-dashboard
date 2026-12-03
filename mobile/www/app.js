@@ -31,28 +31,28 @@ document.addEventListener('keydown', e => {
 });
 
 // ---- AGGIORNAMENTI ----
-const RELEASES_URL = 'https://github.com/vincenzo1810/classeviva-dashboard/releases/latest';
 const PLATFORM_ASSET = window.__isMobile ? 'apk' : 'exe';
 async function initUpdateButton() {
   const btn = $('#btn-update');
   try {
     const ver = window.__APP_VERSION__ || await window.api.appVersion();
-    btn.textContent = `v${ver} Aggiorna (${PLATFORM_ASSET})`;
-    btn.title = 'Scarica l\'ultimo ' + PLATFORM_ASSET + ' dalla release più recente';
+    btn.textContent = `v${ver} Aggiorna`;
+    btn.title = "Cerca ultimo aggiornamento e installalo";
   } catch { /* lascia il testo di default */ }
   btn.addEventListener('click', async () => {
-    let url = RELEASES_URL;
+    const old = btn.textContent;
+    btn.textContent = 'Cerco aggiornamenti…';
     try {
-      // repo pubblico: api senza token, prendi l'asset giusto per la piattaforma
-      const res = await fetch('https://api.github.com/repos/vincenzo1810/classeviva-dashboard/releases/latest');
-      if (res.ok) {
-        const rel = await res.json();
-        const asset = (rel.assets || []).find(a => a.name.toLowerCase().endsWith('.' + PLATFORM_ASSET));
-        if (asset) url = asset.browser_download_url;
+      if (window.api.updateNow) {
+        await window.api.updateNow();
+        // desktop: scarica, sostituisce l'exe e riavvia da solo
+      } else {
+        window.open('https://github.com/vincenzo1810/classeviva-dashboard/releases/latest', '_blank');
       }
-    } catch { /* fallback alla pagina release */ }
-    if (window.api.openExternal) window.api.openExternal(url);
-    else window.open(url, '_blank');
+    } catch (e) {
+      btn.textContent = old;
+      alert('Aggiornamento non riuscito: ' + (e.message || e));
+    }
   });
 }
 initUpdateButton();
@@ -252,7 +252,12 @@ function openFocus(subjectId) {
     if (window.gsap) gsap.fromTo(fv, { opacity: 0, y: 26, scale: .98 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: 'power3.out' });
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  // back gesture / tasto indietro: chiude il focus via history
+  try { history.pushState({ focus: true }, ''); } catch {}
 }
+window.addEventListener('popstate', () => {
+  if (!$('#focus-view').classList.contains('hidden')) closeFocus();
+});
 
 function closeFocus() {
   const fv = $('#focus-view');

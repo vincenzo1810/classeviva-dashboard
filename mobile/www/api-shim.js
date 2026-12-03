@@ -146,10 +146,20 @@ window.api = {
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
   },
-  appVersion: async () => window['0.3.5'] || '',
+  appVersion: async () => window['0.3.6'] || '',
   openExternal: async (url) => {
     if (BrowserPlugin) await BrowserPlugin.open({ url });
     else window.open(url, '_blank');
+  },
+  updateNow: async () => {
+    // su Android il sistema richiede il passaggio dall'installer: scarica l'apk e apri
+    const res = await capFetch('https://api.github.com/repos/vincenzo1810/classeviva-dashboard/releases/latest', {});
+    const rel = await res.json();
+    const asset = (rel.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+    if (!asset) throw new Error('Nessun APK nell\'ultima release');
+    if (BrowserPlugin) await BrowserPlugin.open({ url: asset.browser_download_url });
+    else window.open(asset.browser_download_url, '_blank');
+    return true;
   }
 };
 
