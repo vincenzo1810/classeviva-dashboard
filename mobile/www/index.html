@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>CV Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login-view" class="center">
+    <div class="card login-card">
+      <h1>📊 CV Dashboard</h1>
+      <p class="muted">Accedi con le credenziali ClasseViva (registro elettronico)</p>
+      <input id="uid" placeholder="ID studente (es. S12345 o 12345)" />
+      <input id="pass" type="password" placeholder="Password" />
+      <button id="btn-login">Accedi</button>
+      <p id="login-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="app-view" class="hidden">
+    <header>
+      <h1>📊 CV Dashboard</h1>
+      <div class="header-controls">
+        <select id="period"></select>
+        <button id="btn-logout" class="ghost">Esci</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpis">
+        <div class="card kpi"><span class="kpi-num" id="kpi-avg">–</span><span class="kpi-label">Media pesata</span></div>
+        <div class="card kpi"><span class="kpi-num" id="kpi-count">–</span><span class="kpi-label">Voti nel periodo</span></div>
+        <div class="card kpi"><span class="kpi-num" id="kpi-best">–</span><span class="kpi-label">Materia migliore</span></div>
+        <div class="card kpi"><span class="kpi-num" id="kpi-worst">–</span><span class="kpi-label">Materia più debole</span></div>
+      </section>
+
+      <section class="card">
+        <h2>📝 Materie</h2>
+        <p class="muted">Il 🎯 modifica l'obiettivo subito. Clicca sulla materia per il <b>focus</b>: grafico, voti e proiezioni.</p>
+        <div id="subjects"></div>
+      </section>
+
+      <!-- FOCUS MATERIA -->
+      <section id="focus-view" class="card focus-view hidden">
+        <div class="modal-head">
+          <h2 id="focus-title">Focus</h2>
+          <button id="focus-back" class="ghost">← Torna alla dashboard</button>
+        </div>
+        <canvas id="focus-chart" width="640" height="280"></canvas>
+        <div class="modal-controls">
+          <label>Obiettivo: <input id="focus-target" type="number" min="1" max="10" step="0.5" /></label>
+          <label><input id="focus-showmin" type="checkbox" checked /> mostra minimo mantenimento</label>
+          <span id="focus-summary" class="muted"></span>
+        </div>
+        <div id="focus-grades" class="grade-list"></div>
+        <div class="focus-ia">
+          <button id="focus-ia-btn">📊 Resoconto IA sull'andamento</button>
+          <div id="focus-ia-output" class="hidden"></div>
+          <div id="focus-ia-ask" class="groq-row hidden">
+            <input id="focus-ia-question" placeholder="Fai una domanda aggiuntiva…" />
+            <button id="focus-ia-send">Invia</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>🔮 Proiezione media generale</h2>
+        <div id="projection" class="projection"></div>
+      </section>
+
+      <section class="card">
+        <h2>🤖 Analisi IA (Groq) — opzionale</h2>
+        <div class="groq-row">
+          <input id="groq-key" type="password" placeholder="API key Groq" />
+          <select id="groq-model">
+            <option value="qwen/qwen3.8-27b">Qwen 3.8 27B</option>
+            <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
+            <option value="openai/gpt-oss-20b">GPT-OSS 20B</option>
+            <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+          </select>
+          <button id="btn-groq">Analizza i miei voti</button>
+        </div>
+        <p class="muted">La chiave resta solo nel tuo PC. L'IA riceve i voti, non le credenziali.</p>
+        <div id="groq-output" class="hidden"></div>
+      </section>
+
+      <section class="card">
+        <h2>📝 Voti per materia</h2>
+        <div id="subjects"></div>
+        <div id="subject-detail" class="hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="predict.js"></script>
+  <script type="module" src="api-shim.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

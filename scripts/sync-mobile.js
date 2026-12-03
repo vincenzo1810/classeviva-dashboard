@@ -1,0 +1,30 @@
+// Sincronizza i file del renderer dentro mobile/www per la build Capacitor.
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const www = path.join(root, 'mobile', 'www');
+fs.mkdirSync(www, { recursive: true });
+fs.mkdirSync(path.join(www, 'vendor'), { recursive: true });
+
+// file del renderer copiati identici
+for (const f of ['predict.js', 'app.js', 'style.css']) {
+  const src = path.join(root, 'renderer', f);
+  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(www, f));
+}
+
+// libreria classeviva come modulo ES
+fs.copyFileSync(
+  path.join(root, 'node_modules', 'classevivapi.js', 'dist', 'index.js'),
+  path.join(www, 'vendor', 'classevivapi.js')
+);
+
+// index.html: copia con script adattati per mobile (moduli: shim poi app)
+const html = fs.readFileSync(path.join(root, 'renderer', 'index.html'), 'utf8');
+const mobileHtml = html
+  .replace('<script src="predict.js"></script>', '<script src="predict.js"></script>')
+  .replace('<script src="app.js"></script>',
+    '<script type="module" src="api-shim.js"></script>\n  <script type="module" src="app.js"></script>');
+fs.writeFileSync(path.join(www, 'index.html'), mobileHtml);
+
+console.log('mobile/www sincronizzato');

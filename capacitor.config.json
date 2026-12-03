@@ -1,0 +1,13 @@
+{
+  "appId": "it.valer.cvdashboard",
+  "appName": "CV Dashboard",
+  "webDir": "mobile/www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
