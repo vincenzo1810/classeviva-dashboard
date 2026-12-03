@@ -8,16 +8,21 @@ fs.mkdirSync(www, { recursive: true });
 fs.mkdirSync(path.join(www, 'vendor'), { recursive: true });
 
 // file del renderer copiati identici
-for (const f of ['predict.js', 'app.js', 'style.css']) {
+for (const f of ['predict.js', 'app.js', 'styles.css']) {
   const src = path.join(root, 'renderer', f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(www, f));
 }
 
-// libreria classeviva come modulo ES
-fs.copyFileSync(
+// libreria classeviva come modulo ES, senza gli import di fs/path (solo Node)
+const libDst = path.join(www, 'vendor', 'classevivapi.js');
+fs.mkdirSync(path.join(www, 'vendor'), { recursive: true });
+let lib = fs.readFileSync(
   path.join(root, 'node_modules', 'classevivapi.js', 'dist', 'index.js'),
-  path.join(www, 'vendor', 'classevivapi.js')
+  'utf8'
 );
+lib = lib.replace("import fs from 'fs';", 'const fs = undefined;')
+         .replace("import path from 'path';", 'const path = undefined;');
+fs.writeFileSync(libDst, lib);
 
 // versione dell'app iniettata nello shim mobile
 const version = require(path.join(root, 'package.json')).version;
@@ -34,7 +39,7 @@ fs.writeFileSync(path.join(www, 'index.html'), mobileHtml);
 const shimDst = path.join(www, 'api-shim.js');
 fs.copyFileSync(path.join(root, 'mobile', 'shims', 'api-shim.js'), shimDst);
 let shim = fs.readFileSync(shimDst, 'utf8');
-shim = shim.replace('__APP_VERSION__', version);
+shim = shim.replace("'__APP_VERSION__'", `'${version}'`);
 fs.writeFileSync(shimDst, shim);
 
 console.log('mobile/www sincronizzato');

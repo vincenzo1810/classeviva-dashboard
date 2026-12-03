@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+const fs = undefined;
+const path = undefined;
 
 // src/cookies.ts
 var CookieJar = class {

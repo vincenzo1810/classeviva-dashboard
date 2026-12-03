@@ -1,9 +1,10 @@
 // Shim mobile: implementa window.api senza Electron, usando CapacitorHttp
 // per bypassare CORS e localStorage per la sessione.
-import { Capacitor } from '@capacitor/core';
-import { CapacitorHttp } from '@capacitor/core';
-import { App } from '@capacitor/app';
-import { Browser } from '@capacitor/browser';
+// I plugin Capacitor si usano dal bridge nativo globale (niente bare import).
+const Plugins = globalThis.Capacitor?.Plugins || {};
+const CapacitorHttp = Plugins.CapacitorHttp;
+const AppPlugin = Plugins.App;
+const BrowserPlugin = Plugins.Browser;
 import { ClasseVivaClient } from './vendor/classevivapi.js';
 
 function splitSetCookie(raw) {
@@ -66,7 +67,7 @@ async function groqFetch(url, opts) {
 
 window.api = {
   onNavBack: (cb) => {
-    App.addListener('backButton', () => cb());
+    AppPlugin?.addListener('backButton', () => cb());
   },
   cvRestore: async () => {
     const s = loadSaved();
@@ -128,8 +129,11 @@ window.api = {
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
   },
-  appVersion: async () => window.__APP_VERSION__ || '',
-  openExternal: async (url) => { await Browser.open({ url }); }
+  appVersion: async () => window['__APP_VERSION__'] || '',
+  openExternal: async (url) => {
+    if (BrowserPlugin) await BrowserPlugin.open({ url });
+    else window.open(url, '_blank');
+  }
 };
 
 window.__isMobile = true;
