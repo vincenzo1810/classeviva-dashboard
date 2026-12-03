@@ -406,12 +406,17 @@ function iaSubjectData(s) {
   };
 }
 
-function renderIaOutput() {
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+function renderIaOutput(pending) {
   const out = $('#focus-ia-output');
   out.innerHTML = iaHistory
     .filter(m => m.role !== 'system')
-    .map(m => `<div class="ia-block">${m.role === 'user' ? '<span class="ia-you">Tu:</span> ' : ''}${m.content.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`)
-    .join('');
+    .map(m => {
+      const err = m.content.startsWith('⚠️');
+      return `<div class="ia-bubble ${m.role === 'user' ? 'ia-user' : 'ia-assistant'} ${err ? 'ia-error' : ''}">${esc(m.content)}</div>`;
+    })
+    .join('') + (pending ? '<div class="ia-bubble ia-assistant ia-typing">IA in attesa di risposta…</div>' : '');
   out.scrollTop = out.scrollHeight;
 }
 
@@ -436,13 +441,13 @@ Compito tuo: rispondi SEMPRE in italiano, in modo concreto, onesto e incoraggian
   } else if (question) {
     iaHistory.push({ role: 'user', content: question });
   }
-  renderIaOutput();
+  renderIaOutput(true);
   $('#focus-ia-btn').disabled = true;
   try {
     const res = await window.api.groqChat(km.key, km.model, iaHistory);
     iaHistory.push({ role: 'assistant', content: res.choices[0].message.content });
   } catch (e) {
-    iaHistory.push({ role: 'assistant', content: '⚠️ Errore: ' + e.message });
+    iaHistory.push({ role: 'assistant', content: '⚠️ Errore Groq: ' + (e.message || e) });
   }
   $('#focus-ia-btn').disabled = false;
   $('#focus-ia-ask').classList.remove('hidden');
@@ -501,8 +506,8 @@ $('#btn-groq').addEventListener('click', async () => {
   ];
   try {
     const res = await window.api.groqChat(key, model, messages);
-    out.textContent = res.choices[0].message.content;
+    out.innerHTML = `<div class="ia-bubble ia-assistant">${esc(res.choices[0].message.content)}</div>`;
   } catch (e) {
-    out.textContent = 'Errore Groq: ' + e.message;
+    out.innerHTML = `<div class="ia-bubble ia-error">Errore Groq: ${esc(String(e.message || e))}</div>`;
   }
 });

@@ -217,3 +217,20 @@ sl-button:active::part(base) { transform: scale(.96); }
 @media (max-width: 360px) {
   .subject-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- CHAT IA ---------- */
+#focus-ia-output, #groq-output {
+  max-height: 340px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+  background: rgba(10, 14, 24, .7); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 12px;
+}
+.ia-bubble {
+  max-width: 88%; padding: 9px 13px; border-radius: 14px;
+  font-size: .9rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  animation: fadeIn .25s ease;
+}
+.ia-user { align-self: flex-end; background: linear-gradient(135deg, #6d5ae0, #4f7df0); color: #fff; border-bottom-right-radius: 4px; }
+.ia-assistant { align-self: flex-start; background: rgba(30, 38, 60, .9); border: 1px solid var(--card-border); border-bottom-left-radius: 4px; }
+.ia-error { align-self: stretch; background: rgba(240, 98, 93, .14); border: 1px solid rgba(240, 98, 93, .5); color: #ff8d89; }
+.ia-typing { color: var(--muted); font-style: italic; }
