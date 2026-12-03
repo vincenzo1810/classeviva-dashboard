@@ -134,7 +134,7 @@ window.api = {
       .filter(id => !/whisper|tts|guard|embed/i.test(id))
       .sort();
   },
-  appVersion: async () => window['0.3.0'] || '',
+  appVersion: async () => window['0.3.1'] || '',
   openExternal: async (url) => {
     if (BrowserPlugin) await BrowserPlugin.open({ url });
     else window.open(url, '_blank');
