@@ -124,3 +124,7 @@ th { color: var(--muted); font-size: 0.85em; }
 .small { font-size: .72em; }
 
 .keep { color: var(--green); }
+.focus-ia { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+#focus-ia-output { white-space: pre-wrap; background: #121826; border-radius: 10px; padding: 14px; line-height: 1.5; max-height: 400px; overflow: auto; }
+#focus-ia-output .ia-you { color: var(--violet); font-weight: 600; }
+#focus-ia-output .ia-block { margin-bottom: 12px; }

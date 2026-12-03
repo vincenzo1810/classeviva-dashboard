@@ -55,6 +55,14 @@
           <span id="focus-summary" class="muted"></span>
         </div>
         <div id="focus-grades" class="grade-list"></div>
+        <div class="focus-ia">
+          <button id="focus-ia-btn">📊 Resoconto IA sull'andamento</button>
+          <div id="focus-ia-output" class="hidden"></div>
+          <div id="focus-ia-ask" class="groq-row hidden">
+            <input id="focus-ia-question" placeholder="Fai una domanda aggiuntiva…" />
+            <button id="focus-ia-send">Invia</button>
+          </div>
+        </div>
       </section>
 
       <section class="card">
@@ -67,10 +75,10 @@
         <div class="groq-row">
           <input id="groq-key" type="password" placeholder="API key Groq" />
           <select id="groq-model">
+            <option value="qwen/qwen3-32b">Qwen 3 32B</option>
             <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
             <option value="openai/gpt-oss-20b">GPT-OSS 20B</option>
             <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
-            <option value="moonshotai/kimi-k2-instruct-0905">Kimi K2</option>
           </select>
           <button id="btn-groq">Analizza i miei voti</button>
         </div>

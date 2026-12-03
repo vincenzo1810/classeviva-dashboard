@@ -183,6 +183,9 @@ function openFocus(subjectId) {
   const s = stats.find(x => String(x.grades[0].subjectId) === String(subjectId));
   if (!s) return;
   focusGrades = s;
+  iaHistory = null; // nuova materia, nuova conversazione
+  $('#focus-ia-output').classList.add('hidden');
+  $('#focus-ia-ask').classList.add('hidden');
   const ov = overrides[subjectId] || {};
   $('#focus-title').textContent = `Focus su ${s.subject}`;
   $('#focus-target').value = ov.target ?? 6;
@@ -303,6 +306,77 @@ window.api.onNavBack(() => {
 });
 $('#focus-target').addEventListener('change', drawFocus);
 $('#focus-showmin').addEventListener('change', drawFocus);
+
+// ---- IA nel focus: resoconto + domande aggiuntive ----
+let iaHistory = null; // messages[] per la materia in focus
+
+function iaKeyAndModel() {
+  const key = $('#groq-key').value.trim();
+  const model = $('#groq-model').value;
+  if (!key) { alert('Inserisci la API key Groq nella sezione IA qui sopra'); return null; }
+  return { key, model };
+}
+
+function iaSubjectData(s) {
+  return {
+    materia: s.subject,
+    media: Number(s.average.toFixed(2)),
+    trend: s.trend,
+    voti: s.grades.map(g => ({ data: g.date, voto: g.value, peso: g.weight }))
+  };
+}
+
+function renderIaOutput() {
+  const out = $('#focus-ia-output');
+  out.innerHTML = iaHistory
+    .filter(m => m.role !== 'system')
+    .map(m => `<div class="ia-block">${m.role === 'user' ? '<span class="ia-you">Tu:</span> ' : ''}${m.content.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`)
+    .join('');
+  out.scrollTop = out.scrollHeight;
+}
+
+async function iaSend(question) {
+  const km = iaKeyAndModel();
+  if (!km || !focusGrades) return;
+  if (!iaHistory) {
+    iaHistory = [{
+      role: 'system',
+      content: 'Sei un tutor scolastico italiano. Fai resoconti sull\'andamento scolastico basati sui voti: analizza media pesata, trend (miglioramento/peggioramento nel tempo), costanza e materie collegate. Rispondi SEMPRE in italiano, tono concreto ma incoraggiante, max 200 parole per il resoconto. Non inventare voti che non ci sono.'
+    }, {
+      role: 'user',
+      content: `Fai un resoconto dell'andamento di questa materia e della sua media. Dati (JSON): ${JSON.stringify(iaSubjectData(focusGrades))}. Voto obiettivo dello studente: ${$('#focus-target').value}.`
+    }];
+  } else if (question) {
+    iaHistory.push({ role: 'user', content: question });
+  }
+  renderIaOutput();
+  $('#focus-ia-btn').disabled = true;
+  try {
+    const res = await window.api.groqChat(km.key, km.model, iaHistory);
+    iaHistory.push({ role: 'assistant', content: res.choices[0].message.content });
+  } catch (e) {
+    iaHistory.push({ role: 'assistant', content: '⚠️ Errore: ' + e.message });
+  }
+  $('#focus-ia-btn').disabled = false;
+  $('#focus-ia-ask').classList.remove('hidden');
+  renderIaOutput();
+}
+
+$('#focus-ia-btn').addEventListener('click', () => {
+  iaHistory = null;
+  $('#focus-ia-output').classList.remove('hidden');
+  $('#focus-ia-output').textContent = 'Resoconto in corso…';
+  iaSend(null);
+});
+$('#focus-ia-send').addEventListener('click', () => {
+  const q = $('#focus-ia-question').value.trim();
+  if (!q) return;
+  $('#focus-ia-question').value = '';
+  iaSend(q);
+});
+$('#focus-ia-question').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('#focus-ia-send').click();
+});
 
 // ---- GROQ ----
 $('#groq-key').addEventListener('change', async () => {
